@@ -1,0 +1,41 @@
+name: Validar Infraestrutura e Templates
+
+on:
+  push:
+    branches: ["feat/etapa-02-laboratorio-vps", "main"]
+    paths:
+      - "docker-compose.yml"
+      - "infra/**"
+      - ".github/workflows/infra-check.yml"
+  pull_request:
+    paths:
+      - "docker-compose.yml"
+      - "infra/**"
+      - ".github/workflows/infra-check.yml"
+
+jobs:
+  validate-infra:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositorio
+        uses: actions/checkout@v4
+
+      - name: Validar sintaxe do docker-compose (profiles default, test e lab)
+        run: |
+          docker compose config --quiet
+          docker compose --profile test config --quiet
+          docker compose --profile lab config --quiet
+
+      - name: Testar build da imagem VPS Lab (DinD + OpenSSH)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./infra/vps
+          push: false
+
+      - name: Testar build e aplicacao do Template Node
+        run: |
+          docker build -t terabits-template-test ./infra/templates
+          docker run -d --name template-smoke -p 127.0.0.1:4099:3000 terabits-template-test
+          sleep 2
+          curl -fsS http://127.0.0.1:4099/health | grep '"status":"ok"'
+          docker rm -f template-smoke

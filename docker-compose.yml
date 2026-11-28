@@ -34,5 +34,25 @@ services:
       timeout: 3s
       retries: 15
 
+  vps-lab:
+    build:
+      context: ./infra/vps
+      dockerfile: Dockerfile
+    profiles: ["lab"]
+    privileged: true
+    hostname: vps-lab
+    environment:
+      DEPLOY_SSH_PUBLIC_KEY: ${DEPLOY_SSH_PUBLIC_KEY:-}
+    ports:
+      - "127.0.0.1:2222:22"
+      - "127.0.0.1:4000-4020:4000-4020"
+    volumes:
+      - vps_docker_data:/var/lib/docker
+      - vps_ssh_host_keys:/etc/ssh/host_keys
+      - vps_apps_data:/opt/terabits/apps
+
 volumes:
   postgres_data:
+  vps_docker_data:
+  vps_ssh_host_keys:
+  vps_apps_data:

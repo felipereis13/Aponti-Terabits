@@ -29,6 +29,17 @@ Nenhuma migration, conta, integração externa ou aplicação publicada foi cria
 
 README reorganizado como apresentação geral, tecnologias, pré-requisitos, execução e encerramento do ambiente. Procedimentos de desenvolvimento, testes, build e diagnóstico centralizados em `docs/desenvolvimento.md`; índice criado em `docs/README.md`. Planejamento e histórico continuam em seus documentos próprios. `AGENTS.md` atualizado para manter essa organização nas próximas alterações. Alteração somente documental, validada por conferência dos links locais e dos comandos frente aos scripts existentes.
 
+## Etapa 02 — laboratório
+
+Implementado na branch `feat/etapa-02-laboratorio-vps`:
+- Serviço `vps-lab` em `docker-compose.yml` com `profiles: ["lab"]`, `privileged: true`, volumes persistentes (`vps_docker_data`, `vps_ssh_host_keys`, `vps_apps_data`), SSH mapeado em `127.0.0.1:2222:22` e faixa de portas `127.0.0.1:4000-4020:4000-4020`, sem expor Docker TCP nem montar o socket Docker do host.
+- Laboratório VPS DinD + OpenSSH em `infra/vps/` (`Dockerfile`, `sshd_config` apenas por chave pública, `entrypoint.sh` com geração de host keys persistentes e usuário dedicado `terabits-deploy`).
+- Templates em `infra/templates/` (`package.json`, `server.js` com rota `/health`, versão e variável pública não sensível, `Dockerfile` com usuário `node` e `deploy-workflow.yml` via `workflow_dispatch` para GHCR).
+- Workflow `.github/workflows/infra-check.yml` para validação automática do Compose e build/teste de fumaça no GitHub Actions.
+
+Limitação da execução local atual:
+- Ambiente de desenvolvimento sem Docker local; validação de build e smoke test delegada ao GitHub Actions e à execução com `docker compose --profile lab up -d` em host com Docker disponível.
+
 ## Próximo passo
 
 Executar [02 — Laboratório de deploy](prompts/02-laboratorio.md), depois de validar a fundação. Não iniciar automaticamente.
@@ -36,7 +47,7 @@ Executar [02 — Laboratório de deploy](prompts/02-laboratorio.md), depois de v
 | Etapa | Status |
 |---|---|
 | 01 Fundação | Implementada e validada localmente |
-| 02 Laboratório | Planejada |
+| 02 Laboratório | Implementada (aguardando validação local em máquina com Docker)
 | 03 Contas | Planejada |
 | 04 GitHub | Planejada |
 | 05 Projetos | Planejada |
